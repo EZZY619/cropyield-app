@@ -1,0 +1,72 @@
+:root {
+  /* ---- Color tokens ---- */
+  --bg: #17231A;
+  --surface: #1F2E22;
+  --surface-2: #29392B;
+  --surface-raised: #324530;
+  --line: #3A4A38;
+  --text: #ECE7D8;
+  --text-muted: #9CAE93;
+  --text-faint: #728068;
+
+  --accent: #D4A24E;
+  --accent-soft: #E8C77E;
+  --accent-ink: #2A1E0B;
+
+  --good: #7FAE6B;
+  --good-bg: #26331F;
+  --watch: #D4A24E;
+  --watch-bg: #332B18;
+  --action: #C4694A;
+  --action-bg: #35211A;
+
+  /* ---- Type ---- */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a { color: var(--accent-soft); }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input, select {
+  font-family: inherit;
+  color: var(--text);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Focus visibility for keyboard nav */
+:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
