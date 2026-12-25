@@ -1,145 +1,238 @@
-# Imbuto — Rwanda Crop Yield Prediction System
+# Imbuto
+### Rwanda Crop Yield Prediction System
 
-A machine-learning decision-support system that predicts crop yield (tons/ha)
-from soil, climate and location data, and surfaces smart-farming
-recommendations to support planting decisions in Rwanda.
+Imbuto is a machine learning-powered agricultural decision-support application designed to estimate crop yield using soil, climate and geographical information.
 
-This implements Objective iv from the project ("design and implement a user
-interface that generates and presents crop-yield predictions from the
-selected model") on top of the model trained in
-`crop_yield_rwanda_ml_pipeline.ipynb`.
+The system combines a trained machine learning model with an interactive web application, allowing users to submit agricultural parameters, receive yield estimates, understand the factors influencing predictions and access general farming recommendations.
 
-## Architecture
+The project explores how machine learning can be translated into practical agricultural tools for Rwanda.
 
-```
-┌─────────────────┐        HTTPS/JSON        ┌──────────────────────┐
-│  React frontend  │ ───────────────────────▶ │   FastAPI backend     │
-│  (Vite, port 5173)│ ◀─────────────────────── │   (port 8000)          │
-└─────────────────┘                           │                        │
-                                               │  • JWT auth            │
-                                               │  • /predict            │
-                                               │  • saved model         │
-                                               │    (Gradient Boosting) │
-                                               │  • SHAP explanations   │
-                                               │  • SQLite (users +     │
-                                               │    prediction history) │
-                                               └──────────────────────┘
-```
+## Overview
 
-**Why these choices:**
-- **FastAPI** — async, automatic OpenAPI docs at `/docs`, strong typing via Pydantic that matches the exact feature schema the model was trained on.
-- **JWT auth** — lightweight, no server-side session state, standard approach for an API consumed by a separate frontend.
-- **SQLite** — zero external setup for a student/demo deployment; swap `DATABASE_URL` for Postgres in production without changing any other code (see `backend/app/database.py`).
-- **SHAP (TreeExplainer)** — the model's `feature_importances_` is a single *global* ranking that doesn't change per input. SHAP gives a *local*, signed explanation per prediction ("this specific forecast went up because of X, down because of Y"), which is what a decision-support tool actually needs.
+Imbuto brings together predictive modelling, explainable AI and full-stack application development in one system.
 
-## What's implemented vs. out of scope
+Users can:
+- Register and securely access their accounts.
+- Select agricultural locations, crops and growing seasons.
+- Enter soil and climate information.
+- Generate crop yield predictions in tonnes per hectare.
+- Explore factors influencing individual predictions through SHAP explanations.
+- Receive rule-based agricultural recommendations.
+- Access their previous prediction records.
 
-| In scope (this build) | Out of scope (documented as future work) |
+## System Architecture
+
+The application follows a frontend-backend architecture.
+
+**Frontend:** React and Vite provide the user interface and handle interactions with the prediction system.
+
+**Backend:** FastAPI manages authentication, input validation, prediction requests and communication with the machine learning pipeline.
+
+**Machine Learning:** A trained Gradient Boosting model generates crop yield estimates. SHAP provides explanations of individual predictions.
+
+**Database:** SQLAlchemy and SQLite manage user accounts and prediction history. PostgreSQL can be configured for a production deployment.
+
+### Technology Stack
+
+| Component | Technologies |
 |---|---|
-| Account registration & login (JWT) | Role-based access / admin panel |
-| Enter farm, crop, climate & soil data | Dataset management UI |
-| Yield prediction from the trained model | Retraining models from the UI |
-| Per-prediction SHAP explanations | Audit logs |
-| Rule-based smart-farming recommendations | Scenario analysis / "what-if" comparisons |
-| Forecast history per user | Report export (PDF) |
+| Frontend | React, Vite, JavaScript |
+| Backend | Python, FastAPI |
+| Machine Learning | Scikit-learn, Gradient Boosting |
+| Explainable AI | SHAP |
+| Authentication | JWT, bcrypt |
+| Database | SQLite, SQLAlchemy |
+| Model Storage | Joblib |
 
-This split keeps the delivered system tightly matched to the stated
-objectives while leaving room to note the fuller system vision (see the use
-case diagram) as future work in your report.
+## Project Structure
 
-## Project structure
-
-```
+```text
 cropyield-app/
+│
 ├── backend/
 │   ├── app/
-│   │   ├── main.py          FastAPI app & routes
-│   │   ├── auth.py          Password hashing (bcrypt) + JWT
-│   │   ├── database.py      SQLAlchemy engine/session
-│   │   ├── models.py        User, PredictionRecord ORM models
-│   │   ├── schemas.py       Pydantic request/response schemas
-│   │   ├── ml.py            Model loading, prediction, SHAP, recommendations
-│   │   ├── crop_yield_best_model.joblib   Trained pipeline (from the notebook)
-│   │   └── crop_yield_rwanda.csv          Reference data (for form ranges/history)
+│   │   ├── main.py
+│   │   ├── auth.py
+│   │   ├── database.py
+│   │   ├── models.py
+│   │   ├── schemas.py
+│   │   ├── ml.py
+│   │   ├── crop_yield_best_model.joblib
+│   │   └── crop_yield_rwanda.csv
+│   │
 │   └── requirements.txt
-└── frontend/
-    ├── src/
-    │   ├── App.jsx                Root component, auth state, routing
-    │   ├── api.js                 Fetch wrapper for the backend
-    │   ├── index.css, app.css     Design tokens & styles
-    │   └── components/
-    │       ├── AuthScreen.jsx
-    │       ├── Header.jsx
-    │       ├── PredictionForm.jsx
-    │       ├── ResultPanel.jsx    Gauge + SHAP factors + recommendations
-    │       └── HistoryPanel.jsx
-    ├── index.html
-    └── package.json
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── AuthScreen.jsx
+│   │   │   ├── Header.jsx
+│   │   │   ├── PredictionForm.jsx
+│   │   │   ├── ResultPanel.jsx
+│   │   │   └── HistoryPanel.jsx
+│   │   │
+│   │   ├── App.jsx
+│   │   ├── api.js
+│   │   ├── index.css
+│   │   └── app.css
+│   │
+│   ├── index.html
+│   └── package.json
+│
+└── README.md
 ```
 
-## Running it locally
+## Getting Started
 
-### 1. Backend
+### Prerequisites
+
+Ensure the following are installed:
+
+- Python 3.10 or later
+- Node.js and npm
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/cropyield-app.git
+cd cropyield-app
+```
+
+### 2. Set up the backend
 
 ```bash
 cd backend
-python3 -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
+
+python -m venv venv
+```
+
+Activate the environment:
+
+**Windows:**
+```bash
+venv\Scripts\activate
+```
+
+**Linux/macOS:**
+```bash
+source venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
+```
+
+Start the API:
+
+```bash
 uvicorn app.main:app --reload
 ```
 
-The API runs at `http://localhost:8000`. Interactive docs (Swagger UI) are
-automatically available at `http://localhost:8000/docs` — useful for testing
-endpoints directly.
+The backend will be available at:
 
-On first run it creates `app/cropyield.db` (SQLite) automatically.
+`http://localhost:8000`
 
-**Environment variables (optional):**
-- `SECRET_KEY` — JWT signing secret. **Set this to a random value in any real deployment** (the default is dev-only).
-- `DATABASE_URL` — defaults to SQLite; set to a Postgres URL for production.
+Interactive API documentation:
 
-### 2. Frontend
+`http://localhost:8000/docs`
+
+### 3. Set up the frontend
+
+Open another terminal:
 
 ```bash
 cd frontend
 npm install
+```
+
+Create a `.env` file in the frontend directory:
+
+```env
+VITE_API_URL=http://localhost:8000
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-The app runs at `http://localhost:5173`.
+Open the application at:
 
-The frontend reads the backend URL from `frontend/.env`:
-```
-VITE_API_URL=http://localhost:8000
-```
-Update this if you deploy the backend elsewhere.
+`http://localhost:5173`
 
-### 3. Using it
+## How It Works
 
-1. Open `http://localhost:5173`, create an account.
-2. Pick a district (auto-fills province/elevation/coordinates), crop, and
-   season, then adjust the climate and soil values (pre-filled with dataset
-   averages as a starting point).
-3. Click **Forecast yield** to get a predicted yield, estimated production,
-   the specific soil/climate factors driving *that* forecast, and
-   smart-farming notes.
-4. Past forecasts are saved under **History**.
+1. **User authentication:** Users register or log in to access the application.
+2. **Agricultural input:** Users provide information about their crop, location, soil and climate conditions.
+3. **Prediction:** The backend validates the submitted information and passes the relevant features to the trained model.
+4. **Explainability:** SHAP generates feature-level explanations to help users understand the prediction.
+5. **Recommendations:** A rule-based recommendation engine evaluates selected agricultural conditions and provides general farming guidance.
+6. **History:** Prediction results are stored and made available to the authenticated user.
 
-## Notes on the recommendations
+## Explainable Predictions
 
-The "smart-farming notes" are transparent, threshold-based rules (pH,
-nitrogen, organic carbon, rainfall, slope) layered on top of the model's
-prediction — not a second model. They're intentionally conservative/general
-guidance; real agronomic decisions should still involve a local extension
-officer and an actual soil test. See `backend/app/ml.py:generate_recommendations`
-for the exact thresholds used.
+Imbuto integrates SHAP (SHapley Additive exPlanations) to provide insights into how individual input features influence a prediction.
 
-## Known limitations
+Rather than presenting only a predicted yield, the application aims to make model outputs more interpretable by identifying the relative contributions of input variables.
 
-- Trained on a synthetic dataset (per the data dictionary) — treat absolute
-  accuracy numbers as illustrative, not production-grade, until validated on
-  real NISR/Meteo Rwanda/SoilGrids data.
-- CORS is currently open (`allow_origins=["*"]`) for local development —
-  restrict this to your actual frontend origin before any public deployment.
-- No password reset flow (out of scope for this build).
+## Smart Farming Recommendations
+
+The application includes a rule-based recommendation component that evaluates selected agricultural parameters, including:
+
+- Soil pH
+- Nitrogen levels
+- Organic carbon
+- Rainfall
+- Terrain slope
+
+These rules provide general agricultural guidance alongside model predictions. They are not generated by a separate machine learning model and should not replace professional agronomic assessments.
+
+## Current Scope and Future Development
+
+**Implemented functionality**
+
+- User registration and authentication.
+- Agricultural input forms.
+- Machine learning-based yield prediction.
+- Individual prediction explanations.
+- Rule-based farming recommendations.
+- Prediction history.
+
+**Potential future improvements**
+
+- Integration with validated real-world agricultural datasets.
+- More extensive crop and location coverage.
+- Scenario analysis and comparative predictions.
+- PDF report generation.
+- Administrative and role-based access.
+- Deployment and accessibility improvements.
+
+## Data and Model Limitations
+
+The current trained model uses a synthetic dataset, as described in the accompanying data documentation.
+
+Consequently, the prediction outputs and model performance should be treated as illustrative rather than validated estimates of actual agricultural productivity in Rwanda.
+
+Further validation using suitable real-world agricultural, meteorological and soil datasets is necessary before the system can be used to inform operational agricultural decisions.
+
+## Security and Deployment Considerations
+
+The current configuration is intended primarily for development and demonstration.
+
+Before public deployment:
+
+- Configure a strong, environment-specific JWT signing secret.
+- Restrict CORS to trusted frontend origins.
+- Configure an appropriate production database.
+- Protect user credentials and sensitive configuration.
+- Review API security and input validation.
+
+## Project Objective
+
+Imbuto explores the practical application of machine learning and explainable AI in agricultural productivity prediction, with a focus on developing accessible, locally relevant decision-support technology for Rwanda.
+
+**Status:** Under development.
